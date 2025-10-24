@@ -1,41 +1,76 @@
-These files are the final products for the lessons before the Computer Programming with Java Final Project.
+Java project from Honors Algorithms (Period 6, Mr. Pinta) — submitted March of 2025 (I think).
+The algorithm controls a wizard named Algor as he navigates a grid world to collect coins and lockpicks using Breadth-First Search (BFS) for pathfinding and priority-based decision logic to optimize score and efficiency.
 
-Here's a summary of what each file is for:
- - The Methods file contains the methods used to detect collisions and to draw the HUD.
+-----------------------------------------------------------------------
 
- - The Movement_and_Collisions_Template is a blank file with no code for user input.
-     - The following files use this template:
-         - Movement
-         - Walls
-         - Collisions
+Overview
+- Simulates a multi-level 2D environment with goals, chests, and lockpicks.
+- Wizard moves automatically based on logic defined in Wizard1Update.java.
+- Goal: maximize coin collection while ensuring Algor reaches the goal before running out of actions.
+- Core algorithm dynamically decides between targets (goal, chest, or lockpick) based on current inventory and remaining time.
+- If remaining moves are too few to safely reach the goal, the wizard redirects to the goal immediately.
+- Prioritization logic:
+  - Lockpicks: prioritized by closest distance using BFS.
+  - Chests: prioritized by highest coin-to-distance ratio (coins ÷ distance).
+  - Goal: chosen if no more valuable or reachable moves remain.
+- Uses BFS (getPath) to determine the shortest path between any two squares.
+- Achieved completion of all levels with 860 coins collected.
 
- - The Movement file contains code a method for moving the player and for drawing the player.
-     - talk about the scope of a variable again and make sure students know that we can use global variables in methods.
-     - talk about how we should split our program up into methods to make it easier to read.
-     - talk about how to create an array to store info on the player (x, y, w, h) and to create an array for velocity.
- 
- - The Walls file contains code for creating a 2D array of walls and a method for drawing them.
- 
- - The Collisions file updates the movePlayer method so that the player will move in the opposite direction if they hit a wall.
-     - talk to students about how to use the collided method in the Methods file. 
-     - talk to students about why we need to check for vertical and horizontal collisions.
-     - talk about why we would use the break command to get out of the for loop.
-     
- - The Final_Project_Template is a blank file that has a mouse and key listener.
-     - The following files use this template:
-         - Movement_with_Inputs
-         - Game_Mechanics
-         
- - The Movement_with_Inputs file has pretty much the same code as the Collisions file, but it uses user input and updates velocity
-   based on that input.
-     - talk about how we use these mouse and key listeners to get user input and store them in a HashMap
-         - all they really need to know is to use inputs.get(...) to see if a button is being pressed or not.
-     - talk about how we want the velocity to be 0 if the user is about to run into something.
+-----------------------------------------------------------------------
 
- - The Game_Mechanics file adds on to the Movement_with_Inputs file by including screens and game mechanics
-     - talk about how to draw screens and switch between them
-     - talk about creating a game mechanic (like coin collecting) to know when a user has won the game
-     - talk about keeping track of the overall score
-     - talk about resetting the game when the user restarts from the game over screen
-     
-     
+How it works (key methods)
+Wizard1Update.update(map, algor, specialSquares, remainingActions, level)
+1. Identify all special tiles from the map: goal, chests, and lockpicks.
+2. If remaining actions are too few to reach the goal → path directly to goal.
+3. Use priority queues to rank targets:
+   - compareChests(a, b): sorts by coins-per-distance.
+   - comparePicks(a, b): sorts by nearest distance.
+4. Determine next move:
+   - If no lockpick in inventory → move toward nearest lockpick.
+   - If holding a lockpick → move toward the best chest.
+   - If no valid targets → move toward goal.
+5. Return the first step in the BFS path toward the selected target.
+6. Special commands:
+   - If on goal → return "goal"
+   - If on chest → return "open chest"
+   - If on lockpick → return "pickup lockpick"
+
+getPath(map, start, end)
+- Implements BFS to find the shortest path between any two squares.
+- Stores directions in a 2D list of ArrayLists.
+- Returns a list of movement commands: "move up", "move down", "move left", "move right".
+
+compareChests(...) and comparePicks(...)
+- Custom comparators for priority queues:
+  - compareChests ranks by coin-to-distance ratio.
+  - comparePicks ranks by closest distance.
+
+-----------------------------------------------------------------------
+
+Run
+
+Option A — BlueJ
+1. Open the project folder in BlueJ.
+2. Right-click WizardWorld1 → Run main.
+3. Press SPACE to move Algor.
+4. Press N to advance to the next level.
+
+Option B — Command line
+javac *.java
+java WizardWorld1
+
+-----------------------------------------------------------------------
+
+Files of interest
+WizardWorld1.java — controls game rendering, input, and level flow
+Wizard1Update.java — core AI logic and BFS pathfinding decisions
+Square.java, Wizard.java, Game.java, DataFiles.java — supporting world and entity definitions
+
+-----------------------------------------------------------------------
+
+Performance summary
+Levels completed: All
+Coins collected: 860
+Pathfinding method: Breadth-First Search (BFS)
+Optimization methods: Priority queues, coin-to-distance ratio, dynamic goal selection
+EOF
